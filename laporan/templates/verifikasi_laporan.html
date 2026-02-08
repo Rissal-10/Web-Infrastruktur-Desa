@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block title %}Verifikasi Laporan{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-clipboard-check"></i> Verifikasi Laporan</h5>
+            </div>
+            <div class="card-body">
+                {% if laporan_pending %}
+                    {% for laporan in laporan_pending %}
+                    <div class="card mb-3 border-warning">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <h6 class="card-title">{{ laporan.judulLaporan }}</h6>
+                                    <p class="card-text">{{ laporan.deskripsi|truncatechars:150 }}</p>
+                                    <div class="row mb-2">
+                                        <div class="col-sm-3"><strong>Lokasi:</strong></div>
+                                        <div class="col-sm-9">{{ laporan.lokasi }}</div>
+                                    </div>
+                                    <div class="row mb-2">
+                                        <div class="col-sm-3"><strong>Pelapor:</strong></div>
+                                        <div class="col-sm-9">{{ laporan.pelapor.nama }}</div>
+                                    </div>
+                                    <div class="row mb-2">
+                                        <div class="col-sm-3"><strong>Tanggal:</strong></div>
+                                        <div class="col-sm-9">{{ laporan.tanggalLapor|date:"d F Y H:i" }}</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    {% if laporan.foto %}
+                                    <img src="{{ laporan.foto.url }}" class="img-fluid rounded mb-2" style="max-height: 150px;">
+                                    {% endif %}
+                                    <div class="d-grid gap-2">
+                                        <a href="{% url 'detail_laporan' laporan.idLaporan %}" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-eye"></i> Detail
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-success" onclick="verifikasiLaporan('{{ laporan.idLaporan }}', 'approve')">
+                                        <i class="fas fa-check"></i> Terima
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-danger" onclick="verifikasiLaporan('{{ laporan.idLaporan }}', 'reject')">
+                                        <i class="fas fa-times"></i> Tolak
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center">
+                        <i class="fas fa-clipboard-check fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">Tidak ada laporan yang perlu diverifikasi.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Konfirmasi -->
+<div class="modal fade" id="konfirmasiModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Konfirmasi Verifikasi</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="konfirmasi-text"></p>
+                <div id="alasan-section" style="display: none;">
+                    <label for="alasan" class="form-label">Alasan Penolakan:</label>
+                    <textarea id="alasan" class="form-control" rows="3" placeholder="Masukkan alasan penolakan..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-primary" id="konfirmasi-btn">Konfirmasi</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentLaporanId = null;
+let currentAction = null;
+
+function verifikasiLaporan(laporanId, action) {
+    currentLaporanId = laporanId;
+    currentAction = action;
+    
+    const modal = new bootstrap.Modal(document.getElementById('konfirmasiModal'));
+    const konfirmasiText = document.getElementById('konfirmasi-text');
+    const alasanSection = document.getElementById('alasan-section');
+    const konfirmasiBtn = document.getElementById('konfirmasi-btn');
+    
+    if (action === 'approve') {
+        konfirmasiText.textContent = 'Apakah Anda yakin ingin menerima laporan ini?';
+        alasanSection.style.display = 'none';
+        konfirmasiBtn.className = 'btn btn-success';
+        konfirmasiBtn.innerHTML = '<i class="fas fa-check"></i> Terima';
+    } else {
+        konfirmasiText.textContent = 'Apakah Anda yakin ingin menolak laporan ini?';
+        alasanSection.style.display = 'block';
+        konfirmasiBtn.className = 'btn btn-danger';
+        konfirmasiBtn.innerHTML = '<i class="fas fa-times"></i> Tolak';
+    }
+    
+    modal.show();
+}
+
+document.getElementById('konfirmasi-btn').addEventListener('click', function() {
+    const alasan = document.getElementById('alasan').value;
+    
+    if (currentAction === 'reject' && !alasan.trim()) {
+        alert('Mohon masukkan alasan penolakan.');
+        return;
+    }
+    
+    // AJAX request untuk proses verifikasi
+    $.ajax({
+        url: '/verifikasi/' + currentLaporanId + '/proses/',
+        method: 'POST',
+        data: JSON.stringify({
+            'action': currentAction,
+            'alasan': alasan
+        }),
+        contentType: 'application/json',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        success: function(response) {
+            if (response.success) {
+                alert(response.message);
+                location.reload();
+            } else {
+                alert('Error: ' + response.message);
+            }
+        },
+        error: function() {
+            alert('Terjadi kesalahan saat memproses verifikasi');
+        }
+    });
+    
+    bootstrap.Modal.getInstance(document.getElementById('konfirmasiModal')).hide();
+});
+</script>
+{% endblock %}

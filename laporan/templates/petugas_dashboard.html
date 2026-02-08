@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard Petugas{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-hard-hat"></i> Dashboard Petugas Lapangan</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5><i class="fas fa-exclamation-triangle"></i> Laporan Diverifikasi (Siap Ditangani)</h5>
+            </div>
+            <div class="card-body">
+                {% if laporan_diverifikasi %}
+                    {% for laporan in laporan_diverifikasi %}
+                    <div class="border-bottom pb-2 mb-2">
+                        <h6>{{ laporan.judulLaporan }}</h6>
+                        <p class="text-muted mb-1">{{ laporan.lokasi }}</p>
+                        <small class="text-muted">{{ laporan.tanggalLapor|date:"d/m/Y H:i" }}</small>
+                        <div class="mt-2">
+                            <a href="{% url 'detail_laporan' laporan.idLaporan %}" class="btn btn-sm btn-primary">Detail</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">Tidak ada laporan yang perlu ditangani.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h5><i class="fas fa-cogs"></i> Laporan Dalam Proses</h5>
+            </div>
+            <div class="card-body">
+                {% if laporan_dalam_proses %}
+                    {% for laporan in laporan_dalam_proses %}
+                    <div class="border-bottom pb-2 mb-2">
+                        <h6>{{ laporan.judulLaporan }}</h6>
+                        <p class="text-muted mb-1">{{ laporan.lokasi }}</p>
+                        <small class="text-muted">{{ laporan.tanggalLapor|date:"d/m/Y H:i" }}</small>
+                        <div class="mt-2">
+                            <a href="{% url 'detail_laporan' laporan.idLaporan %}" class="btn btn-sm btn-primary">Detail</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">Tidak ada laporan dalam proses.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

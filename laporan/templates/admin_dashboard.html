@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard Admin{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="fas fa-user-shield"></i> Dashboard Admin (Dinas Terkait)</h2>
+        <p class="text-muted">Selamat datang, {{ dinas.namaDinas }}</p>
+    </div>
+</div>
+
+<!-- Statistik -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h3>{{ total_laporan }}</h3>
+                <p class="mb-0">Total Laporan</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark">
+            <div class="card-body text-center">
+                <h3>{{ laporan_pending }}</h3>
+                <p class="mb-0">Menunggu Verifikasi</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h3>{{ laporan_diproses }}</h3>
+                <p class="mb-0">Sedang Diproses</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h3>{{ laporan_selesai }}</h3>
+                <p class="mb-0">Selesai</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Laporan Menunggu Verifikasi -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h5><i class="fas fa-clock"></i> Laporan Menunggu Verifikasi</h5>
+            </div>
+            <div class="card-body">
+                {% if laporan_menunggu %}
+                    {% for laporan in laporan_menunggu %}
+                    <div class="border-bottom pb-2 mb-2">
+                        <h6>{{ laporan.judulLaporan }}</h6>
+                        <p class="text-muted mb-1"><i class="fas fa-map-marker-alt"></i> {{ laporan.lokasi }}</p>
+                        <small class="text-muted"><i class="fas fa-calendar"></i> {{ laporan.tanggalLapor|date:"d/m/Y H:i" }}</small>
+                        <div class="mt-2">
+                            <a href="{% url 'detail_laporan' laporan.idLaporan %}" class="btn btn-sm btn-primary">
+                                <i class="fas fa-eye"></i> Detail
+                            </a>
+                            <a href="{% url 'verifikasi_laporan' %}" class="btn btn-sm btn-success">
+                                <i class="fas fa-check"></i> Verifikasi
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted text-center">Tidak ada laporan yang menunggu verifikasi.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Laporan Terbaru -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5><i class="fas fa-list"></i> Laporan Terbaru</h5>
+            </div>
+            <div class="card-body">
+                {% if laporan_terbaru %}
+                    {% for laporan in laporan_terbaru %}
+                    <div class="border-bottom pb-2 mb-2">
+                        <h6>{{ laporan.judulLaporan }}</h6>
+                        <p class="text-muted mb-1"><i class="fas fa-map-marker-alt"></i> {{ laporan.lokasi }}</p>
+                        <span class="badge 
+                            {% if laporan.status == 'MENUNGGU_VERIFIKASI' %}bg-warning text-dark
+                            {% elif laporan.status == 'DIVERIFIKASI' %}bg-info
+                            {% elif laporan.status == 'DALAM_PROSES' %}bg-primary
+                            {% elif laporan.status == 'SELESAI' %}bg-success
+                            {% elif laporan.status == 'DITOLAK' %}bg-danger
+                            {% endif %}">
+                            {{ laporan.get_status_display }}
+                        </span>
+                        <div class="mt-2">
+                            <a href="{% url 'detail_laporan' laporan.idLaporan %}" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-eye"></i> Detail
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted text-center">Belum ada laporan.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Menu Aksi -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h5><i class="fas fa-cogs"></i> Menu Aksi</h5>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'daftar_laporan' %}" class="btn btn-primary me-2">
+                    <i class="fas fa-list"></i> Semua Laporan
+                </a>
+                <a href="{% url 'verifikasi_laporan' %}" class="btn btn-success me-2">
+                    <i class="fas fa-check-circle"></i> Verifikasi Laporan
+                </a>
+                <a href="{% url 'daftar_notifikasi' %}" class="btn btn-info">
+                    <i class="fas fa-bell"></i> Notifikasi
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

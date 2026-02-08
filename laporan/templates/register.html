@@ -1,0 +1,238 @@
+<!-- laporan/templates/register.html -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrasi - Sistem Laporan Infrastruktur</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            padding: 2rem 0;
+        }
+        .register-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .card {
+            border: none;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        .card-header {
+            background-color: #0d6efd;
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+        }
+        .role-selector {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .role-option {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid #dee2e6;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .role-option:hover {
+            border-color: #0d6efd;
+            background-color: #f8f9fa;
+        }
+        .role-option.selected {
+            border-color: #0d6efd;
+            background-color: #e7f3ff;
+        }
+        .petugas-fields {
+            display: none;
+            background-color: #f8f9fa;
+            padding: 1rem;
+            border-radius: 0.375rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="card">
+            <div class="card-header">
+                <h4><i class="fas fa-building"></i> Sistem Laporan Infrastruktur</h4>
+                <p class="mb-0">Daftar Akun Baru</p>
+            </div>
+            <div class="card-body p-4">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <!-- Pilihan Role -->
+                    <div class="mb-3">
+                        <label class="form-label">Daftar Sebagai:</label>
+                        <div class="role-selector">
+                            <div class="role-option" onclick="selectRole('masyarakat')">
+                                <i class="fas fa-users fa-2x mb-2"></i>
+                                <h6>Masyarakat</h6>
+                                <small>Untuk melaporkan kerusakan infrastruktur</small>
+                            </div>
+                            <div class="role-option" onclick="selectRole('petugas')">
+                                <i class="fas fa-hard-hat fa-2x mb-2"></i>
+                                <h6>Petugas Lapangan</h6>
+                                <small>Untuk menangani laporan</small>
+                            </div>
+                            <div class="role-option" onclick="selectRole('admin')">
+                                <i class="fas fa-user-shield fa-2x mb-2"></i>
+                                <h6>Admin (Dinas)</h6>
+                                <small>Untuk verifikasi & kelola laporan</small>
+                            </div>
+                        </div>
+                        <input type="hidden" name="role" id="role" value="masyarakat" required>
+                    </div>
+
+                    <!-- Data Umum -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Username</label>
+                            <input type="text" class="form-control" name="username" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" name="email" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" name="password1" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Konfirmasi Password</label>
+                            <input type="password" class="form-control" name="password2" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Nama Lengkap</label>
+                        <input type="text" class="form-control" name="nama" required>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">No. Telepon</label>
+                            <input type="text" class="form-control" name="no_telp" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Alamat</label>
+                            <textarea class="form-control" name="alamat" rows="1" required></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Field khusus petugas -->
+                    <div class="petugas-fields" id="petugas-fields">
+                        <h6 class="mb-3"><i class="fas fa-briefcase"></i> Data Petugas</h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">NIP</label>
+                                <input type="text" class="form-control" name="nip" id="nip">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Jabatan</label>
+                                <input type="text" class="form-control" name="jabatan" id="jabatan">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Bidang Keahlian</label>
+                            <input type="text" class="form-control" name="bidang_keahlian" id="bidang_keahlian">
+                        </div>
+                    </div>
+
+                    <!-- Field khusus admin/dinas -->
+                    <div class="petugas-fields" id="admin-fields">
+                        <h6 class="mb-3"><i class="fas fa-building"></i> Data Dinas</h6>
+                        <div class="mb-3">
+                            <label class="form-label">Nama Dinas</label>
+                            <input type="text" class="form-control" name="nama_dinas" id="nama_dinas" placeholder="Contoh: Dinas Pekerjaan Umum">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Alamat Kantor</label>
+                            <textarea class="form-control" name="alamat_kantor" id="alamat_kantor" rows="2" placeholder="Alamat kantor dinas"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-user-plus"></i> Daftar
+                        </button>
+                        <a href="{% url 'login' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left"></i> Kembali ke Login
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <p class="text-center text-muted mt-3">
+            &copy; 2024 Sistem Laporan Infrastruktur
+        </p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function selectRole(role) {
+            // Update hidden input
+            document.getElementById('role').value = role;
+            
+            // Update visual selection
+            document.querySelectorAll('.role-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            
+            // Show/hide petugas fields
+            const petugasFields = document.getElementById('petugas-fields');
+            const adminFields = document.getElementById('admin-fields');
+            const nipField = document.getElementById('nip');
+            const jabatanField = document.getElementById('jabatan');
+            const bidangField = document.getElementById('bidang_keahlian');
+            const namaDinasField = document.getElementById('nama_dinas');
+            const alamatKantorField = document.getElementById('alamat_kantor');
+            
+            // Hide all extra fields first
+            petugasFields.style.display = 'none';
+            adminFields.style.display = 'none';
+            nipField.required = false;
+            jabatanField.required = false;
+            bidangField.required = false;
+            namaDinasField.required = false;
+            alamatKantorField.required = false;
+            
+            if (role === 'petugas') {
+                petugasFields.style.display = 'block';
+                nipField.required = true;
+                jabatanField.required = true;
+                bidangField.required = true;
+            } else if (role === 'admin') {
+                adminFields.style.display = 'block';
+                namaDinasField.required = true;
+                alamatKantorField.required = true;
+            }
+        }
+        
+        // Set default selection
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelector('.role-option').classList.add('selected');
+        });
+    </script>
+</body>
+</html>

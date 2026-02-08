@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Daftar Laporan - Sistem Laporan Infrastruktur{% endblock %}
+
+{% block content %}
+
+            <div class="card-body">
+                <!-- Filter Status -->
+                <div class="mb-3">
+                    <form method="get" class="row align-items-end">
+                        <div class="col-md-4">
+                            <label for="status" class="form-label">Filter Status:</label>
+                            <select name="status" id="status" class="form-select">
+                                <option value="">Semua Status</option>
+                                {% for value, label in status_choices %}
+                                    <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    
+                    </form>
+                </div>
+
+                {% if laporan_list %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Judul</th>
+                                    <th>Lokasi</th>
+                                    <th>Tanggal</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for laporan in laporan_list %}
+                                <tr>
+                                    <td>{{ laporan.idLaporan }}</td>
+                                    <td>{{ laporan.judulLaporan }}</td>
+                                    <td>{{ laporan.lokasi }}</td>
+                                    <td>{{ laporan.tanggalLapor|date:"d/m/Y H:i" }}</td>
+                                    <td>
+                                        <span class="badge bg-secondary">{{ laporan.get_status_display }}</span>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'detail_laporan' laporan.idLaporan %}" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-eye"></i> Detail
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">Tidak ada laporan yang ditemukan.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

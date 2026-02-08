@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}Detail Laporan - {{ laporan.judulLaporan }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-file-alt"></i> Detail Laporan: {{ laporan.idLaporan }}</h5>
+            </div>
+            <div class="card-body">
+                <h4>{{ laporan.judulLaporan }}</h4>
+                <hr>
+                
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>ID Laporan:</strong></div>
+                    <div class="col-sm-9">{{ laporan.idLaporan }}</div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>Lokasi:</strong></div>
+                    <div class="col-sm-9">{{ laporan.lokasi }}</div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>Tanggal Lapor:</strong></div>
+                    <div class="col-sm-9">{{ laporan.tanggalLapor|date:"d F Y H:i" }}</div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>Status:</strong></div>
+                    <div class="col-sm-9">
+                        <span class="badge bg-secondary" id="status-badge">{{ laporan.get_status_display }}</span>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>Pelapor:</strong></div>
+                    <div class="col-sm-9">{{ laporan.pelapor.nama }}</div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>Deskripsi:</strong></div>
+                    <div class="col-sm-9">{{ laporan.deskripsi }}</div>
+                </div>
+                
+                {% if laporan.foto %}
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>Foto:</strong></div>
+                    <div class="col-sm-9">
+                        <img src="{{ laporan.foto.url }}" class="img-fluid" style="max-width: 500px;">
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    {% if can_update_status %}
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="fas fa-cog"></i> Update Status</h6>
+            </div>
+            <div class="card-body">
+                <form id="update-status-form">
+                    <div class="mb-3">
+                        <label for="new_status" class="form-label">Status Baru:</label>
+                        <select id="new_status" class="form-select">
+                            {% for value, label in status_choices %}
+                                <option value="{{ value }}" {% if laporan.status == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Update Status
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="mt-3">
+            <a href="{% url 'daftar_laporan' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Kembali ke Daftar
+            </a>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-md-4">
+        <div class="mt-3">
+            <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Kembali ke Dashboard
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$('#update-status-form').on('submit', function(e) {
+    e.preventDefault();
+    
+    const newStatus = $('#new_status').val();
+    
+    $.ajax({
+        url: '{% url "update_status_laporan" laporan.idLaporan %}',
+        method: 'POST',
+        data: JSON.stringify({
+            'status': newStatus
+        }),
+        contentType: 'application/json',
+        success: function(response) {
+            if (response.success) {
+                alert(response.message);
+                $('#status-badge').text($('#new_status option:selected').text());
+                location.reload();
+            } else {
+                alert('Error: ' + response.message);
+            }
+        },
+        error: function() {
+            alert('Terjadi kesalahan saat mengupdate status');
+        }
+    });
+});
+</script>
+{% endblock %}
